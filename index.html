@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b20">
+<title>A Little Star for You</title>
+<style>
+:root{--night:#080b20;--gold:#ffdf88;--cream:#fff2c7;--ice:#94c9ff;--pixel-font:'Courier New',Courier,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--night);color:var(--cream);font-family:var(--pixel-font);-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;font:inherit;color:inherit}
+button:focus-visible{outline:3px dashed var(--gold);outline-offset:8px}
+#sky,#particles{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#sky{z-index:0}
+#particles{z-index:12}
+#star{--star-top:19%;position:fixed;left:50%;top:var(--star-top);transform:translate(-50%,-50%);display:grid;place-items:center;z-index:5;width:124px;height:110px;background:none;border:0;padding:0;isolation:isolate}
+#star-art{width:124px;height:124px;image-rendering:pixelated;transition:transform .22s steps(3,end);animation:bob 2.8s steps(4,end) infinite;filter:drop-shadow(0 0 13px #ffbc5e50)}
+#star:hover #star-art,#star:focus-visible #star-art{transform:scale(1.12)}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+#star-label{position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe6a8;text-shadow:2px 2px #161129;font-size:10px;font-weight:900;letter-spacing:.16em;animation:hint 3s steps(3,end) infinite}
+@keyframes hint{0%,100%{opacity:1}50%{opacity:.62}}
+#letterDialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:22px;overflow:auto;background:transparent;border:0;color:#fff1c8}
+#letterDialog[open]{display:grid;place-items:center}
+#letterDialog::backdrop{background:#03071bc9}
+.letter{width:min(100%,410px);position:relative;margin:auto;border:4px solid #b8d4ff;background:#142342;padding:31px 27px 27px;box-shadow:0 0 0 4px #2f4e7a,0 0 0 8px #070d22,8px 12px 0 5px #020611;text-align:center;animation:appear .4s steps(5,end) both}
+.letter:before,.letter:after{content:'';position:absolute;width:8px;height:8px;background:#ffdf88;box-shadow:4px 0 #ffdf88,0 4px #ffdf88;top:5px;left:5px}
+.letter:after{top:auto;left:auto;bottom:5px;right:5px;rotate:180deg}
+@keyframes appear{from{opacity:0;transform:scale(.9) translateY(12px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.letter-star{display:block;width:30px;height:30px;image-rendering:pixelated;margin:0 auto 13px}
+.letter h1{font-size:clamp(19px,5vw,25px);margin:0 0 19px;color:#ffe092;line-height:1.2;letter-spacing:-.06em;text-shadow:3px 3px #76512e}
+.letter-body{font-size:clamp(13px,3.5vw,15px);line-height:1.65;color:#dce9ff}
+.letter-body p{margin:0 0 13px}
+.letter-body .signature{color:#ffe092;margin-top:15px}
+.close{position:absolute;top:8px;right:8px;background:#263a59;border:2px solid #6684a9;width:28px;height:28px;color:#e2eeff;font-size:18px;line-height:1;font-weight:bold;padding:0}
+.back{margin-top:5px;background:#ffdf88;color:#182038;border:0;box-shadow:3px 3px #9d6e3c;padding:9px 14px;font-weight:bold;font-size:11px;letter-spacing:.06em}
+.back:hover,.close:hover{filter:brightness(1.15)}
+@media(max-width:600px){#star,#star-art{width:108px;height:108px}#star-label{bottom:-5px;font-size:9px}#sound{width:34px;height:34px;top:max(13px,env(safe-area-inset-top));right:max(13px,env(safe-area-inset-right))}#music-label{top:max(25px,calc(env(safe-area-inset-top) + 12px));right:max(57px,calc(env(safe-area-inset-right) + 44px));font-size:9px}}
+@media(max-height:560px){#star,#star-art{width:86px;height:86px}#star-label{bottom:-8px;font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#greeting{position:fixed;bottom:max(22px,calc(env(safe-area-inset-bottom) + 12px));left:0;width:100%;text-align:center;z-index:5;pointer-events:none;color:var(--gold);font-size:clamp(13px,2.5vw,20px);font-weight:900;letter-spacing:.06em;text-shadow:2px 2px #76512e,0 0 12px #ffbc5e50}
+#volume-note{position:fixed;top:max(12px,calc(env(safe-area-inset-top) + 6px));left:0;width:100%;text-align:center;z-index:5;pointer-events:none;color:var(--cream);font-size:clamp(9px,1.5vw,12px);font-weight:700;letter-spacing:.12em;text-shadow:2px 2px #161129}
+</style>
+</head>
+<body>
+<div id="volume-note">TURN ON THE VOLUME</div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<button id="star" aria-label="Open your Christmas letter"><canvas id="star-art" width="31" height="31" aria-hidden="true"></canvas><span id="star-label">TAP THE STAR</span></button>
+<div id="greeting">MERRY CHRISTMAS, DANNEYY!</div>
+<canvas id="particles" aria-hidden="true"></canvas>
+<dialog id="letterDialog" aria-labelledby="letterTitle">
+<article class="letter">
+<button class="close" id="closeLetter" aria-label="Close letter" autofocus>×</button>
+<canvas id="letter-star" class="letter-star" width="31" height="31" aria-hidden="true"></canvas>
+<h1 id="letterTitle">MERRY CHRISTMAS, DANNEYY!</h1>
+<div class="letter-body">
+<p>Dear Crystal Dane,</p>
+<p>Do you believe in coincidences? I believe what happened to be was more than a coincidence, I'll let myself be devoured by the delusions that it is fate; I'll always remember the first time I saw you inside LHC, instead of hating chemistry; I'll forever be grateful to it. I met you because of it—It's been 25 days since the day that I approach you. Knowing every part of you little each day. I love how I can comfortably talk about almost anything, how you understand every situation, and even the part when you pull away at situations. I love how you understands and laugh at every witty jokes I throw. One of the great lessons I learn while talking to you is that; I don't have to analyze everything, and also Neptune is a hot dense fluid icy material which composed of water, ammonia, and methane. I hope my wishes won't be null and void for having to many--I'll share one to you but don't snitch it; I wish that you will live a happy life specially for the coming year, I wish that you'll find that romantic love you are longing for. Merry Christmas to you and your family, Daney! knowing you was the best plot twist that happened to me this year.</p>
+<p>Also, one of my wish is that ma date na kita next year, gwenchana HAHHAHA</p>
+<p class="signature">— John Leo</p>
+</div>
+<button class="back" id="back">BACK TO THE STARS</button>
+</article>
+</dialog>
+<audio id="music" autoplay loop playsinline preload="auto" src="./to-the-bone.mp3"></audio>
+<script>
+(()=>{
+'use strict';
+const sky=document.querySelector('#sky'),ctx=sky.getContext('2d',{alpha:false}),star=document.querySelector('#star'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const TAU=Math.PI*2,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+function rng(s){return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function hash(x,y){let h=Math.imul(x,374761393)+Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295}
+function noise(x,y){const i=Math.floor(x),j=Math.floor(y);let a=x-i,b=y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);return mix(mix(hash(i,j),hash(i+1,j),a),mix(hash(i,j+1),hash(i+1,j+1),a),b)}
+function fbm(x,y,oct=4){let n=0,k=.5;for(let i=0;i<oct;i++){n+=k*noise(x,y);x=x*2.07+13.3;y=y*2.04+7.1;k*=.5}return n}
+const dither=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const palette=[[8,11,31],[12,19,43],[17,29,61],[26,44,82],[35,61,106],[45,80,139],[61,108,174],[82,144,203],[107,175,224],[148,208,239],[190,232,249],[223,246,255]];
+const neb=[[7,9,28],[10,14,34],[13,18,43],[18,23,54],[24,31,67],[33,38,84],[49,48,105],[65,56,125],[82,65,137],[104,84,151]];
+let W,H,S,PW,PH,back,stars=[],planet={x:0,y:0,r:0},buf=document.createElement('canvas'),geo,im,lastPlanet=0,lastFrame=0,lastMeteor=0,meteors=[],raf=0;
+function quant(palette,q,x,y,strength=.9){const m=(dither[(y&3)*4+(x&3)]/16-.5)*strength;return palette[clamp(Math.floor(q+m+.5),0,palette.length-1)]}
+function backdrop(){
+ const b=document.createElement('canvas');b.width=PW;b.height=PH;const c=b.getContext('2d'),im=c.createImageData(PW,PH);
+ for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){
+  const u=x/PW,v=y/PH,n=fbm(u*8.5+2,v*6.2+7,4),f=fbm(u*13+fbm(u*3,v*3)*3,v*10,3);
+  const lane=v-(.19+.63*u+.07*Math.sin(u*6.6)),band=Math.exp(-(((lane+(n-.43)*.35)/.23)**2));
+  const dust=clamp((f-.28)*1.65),edge=Math.max(0,1-Math.hypot((u-.5)*.95,(v-.55)*.7));
+  const q=.12+1.1*edge+Math.pow(clamp((n-.23)*1.87),1.45)*band*9.5*(.65+.35*dust);
+  const rgb=quant(neb,q,x,y,.7),i=(y*PW+x)*4;im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=255;
+ }
+ c.putImageData(im,0,0);return b
+}
+const tw=512,th=256,tex=new Float32Array(tw*th);
+for(let y=0;y<th;y++)for(let x=0;x<tw;x++){
+ const u=x/tw,v=y/th,ax=Math.cos(u*TAU)*2.2,ay=Math.sin(u*TAU)*2.2;
+ const warp=v+(fbm(ax+v*8,ay+v*4,4)-.45)*.10+Math.sin(u*TAU*3+v*11)*.013;
+ const cloud=fbm(ax+2,warp*32+ay*.6,4);
+ const band=.5+.5*Math.sin(warp*39+Math.sin(warp*16)*1.4);
+ tex[y*tw+x]=clamp(.26+.24*band+.52*cloud+.14*fbm(ax*4,warp*67+ay*5,3)-.23*Math.pow(Math.abs(v-.5)*2,3))
+}
+function preparePlanet(){
+ const p=planet.r*2+1;buf.width=buf.height=p;geo=new Float32Array(p*p*4);im=buf.getContext('2d').createImageData(p,p);
+ for(let y=0;y<p;y++)for(let x=0;x<p;x++){
+  const nx=(x-planet.r)/planet.r,ny=(y-planet.r)/planet.r,rr=nx*nx+ny*ny,i=(y*p+x)*4;
+  if(rr>1){geo[i]=-1;continue}
+  const nz=Math.sqrt(1-rr),tx=nx*Math.cos(-.25)-ny*Math.sin(-.25),ty=nx*Math.sin(-.25)+ny*Math.cos(-.25);
+  geo[i]=.5+Math.atan2(tx,nz)/TAU;geo[i+1]=(.5+Math.asin(clamp(ty,-1,1))/Math.PI)*(th-1);geo[i+2]=clamp(nx*-.62+ny*-.56+nz*.54,-1,1);geo[i+3]=nz;
+ }
+}
+function paint(t){
+ const p=buf.width,d=im.data,rot=t*.000004;
+ for(let y=0;y<p;y++)for(let x=0;x<p;x++){
+  const i=(y*p+x)*4;if(geo[i]<0){d[i+3]=0;continue}
+  const u=Math.floor(((geo[i]+rot)%1+1)%1*tw),v=Math.round(geo[i+1]),cloud=tex[v*tw+u],l=geo[i+2],z=geo[i+3];
+  const lit=.12+.88*Math.pow(clamp((l+.06)/1.06),.66);
+  const rim=Math.pow(1-z,4.4)*clamp(l+.2)*4.6;
+  let q=1+cloud*10.8*lit+rim;
+  if(l<-.12)q=.65+cloud*1.65;
+  const rgb=quant(palette,q,x,y,1.15);
+  d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=255
+ }
+ buf.getContext('2d').putImageData(im,0,0)
+}
+function layout(){
+ W=innerWidth;H=innerHeight;S=W>=1000?4:W>=600?3:2.5;PW=Math.max(1,Math.round(W/S));PH=Math.max(1,Math.round(H/S));
+ sky.width=PW;sky.height=PH;ctx.imageSmoothingEnabled=false;
+ const mobile=W<600,short=H<560;
+ let r=Math.round(Math.min(PW*(mobile?.386:.232),PH*(short?.259:.325)));
+ let y=Math.round(PH*(short?.65:mobile?.60:.59)),x=Math.round(PW*.5);
+ const starSize=short?86:mobile?108:124;
+ let starY=(y-r)*H/PH-starSize*.67;
+ if(starY<starSize*.52+8){starY=starSize*.52+8;y=Math.min(PH-r-4,Math.round((starY+starSize*.67)*PH/H)+r)}
+ planet={x,y,r:Math.max(12,r)};star.style.setProperty('--star-top',starY+'px');
+ back=backdrop();preparePlanet();paint(lastFrame);
+ const random=rng(3174),count=Math.min(900,Math.max(170,PW*PH/96));stars=[];
+ for(let i=0;i<count;i++)stars.push({x:Math.floor(random()*PW),y:Math.floor(random()*PH),p:random(),phase:random()*TAU,tint:random()});
+ meteors=[];lastMeteor=0;draw(lastFrame||0)
+}
+function plus(x,y,c,size=1){ctx.fillStyle=c;ctx.fillRect(x-size,y,2*size+1,1);ctx.fillRect(x,y-size,1,2*size+1)}
+function draw(t){
+ ctx.drawImage(back,0,0);ctx.imageSmoothingEnabled=false;
+ for(const s of stars){const pulse=reduced.matches?0:Math.sin(t*.0009+s.phase),color=s.tint>.86?'#f1c990':s.tint>.45?'#9baedb':'#6579ad';ctx.globalAlpha=s.p>.94?.75+Math.max(0,pulse)*.22:s.p>.65?.62+.12*pulse:.29+.09*pulse;ctx.fillStyle=color;ctx.fillRect(s.x,s.y,1,1);if(s.p>.982){plus(s.x,s.y,color,1);ctx.fillStyle='#fff4d5';ctx.fillRect(s.x,s.y,1,1)}}
+ ctx.globalAlpha=1;
+ if(!reduced.matches&&t-lastMeteor>9200){lastMeteor=t;meteors.push({x:Math.floor(PW*.16+Math.random()*PW*.56),y:Math.floor(PH*.04+Math.random()*PH*.27),t})}
+ meteors=meteors.filter(m=>{const a=(t-m.t)/1000;if(a>1.45)return false;const x=Math.round(m.x+a*PW*.21),y=Math.round(m.y+a*PH*.11);
+ for(let i=18;i>=0;i--){ctx.globalAlpha=Math.max(0,(1-i/19)*(1-a/1.45));ctx.fillStyle=i<3?'#fff3c8':'#88b5e3';ctx.fillRect(x-i,y-Math.floor(i*.55),i===0?2:1,1)}ctx.globalAlpha=1;return true});
+ const {x,y,r}=planet;
+ // Concentric stepped halo. All shapes are drawn at low resolution.
+ for(let ring=0;ring<3;ring++){ctx.fillStyle=['#334f9c0a','#476bb514','#5478c91b'][ring];ctx.beginPath();ctx.arc(x,y,r+Math.max(2,Math.round(r*(.18-ring*.055))),0,TAU);ctx.fill()}
+ // Sparse orbital path, barely visible behind the planet.
+ ctx.fillStyle='#8294cb33';
+ for(let i=0;i<100;i++){const a=i/100*TAU,xx=Math.round(x+Math.cos(a)*r*1.32),yy=Math.round(y+Math.sin(a)*r*.26+Math.cos(a)*r*.19);ctx.fillRect(xx,yy,1,1)}
+ if(!reduced.matches&&t-lastPlanet>140){paint(t);lastPlanet=t}
+ ctx.drawImage(buf,x-r,y-r);
+}
+function loop(t){raf=0;if(document.hidden)return;if(t-lastFrame>65||!lastFrame){draw(t);lastFrame=t}if(!reduced.matches)raf=requestAnimationFrame(loop)}
+function start(){if(raf)cancelAnimationFrame(raf);layout();if(!reduced.matches)raf=requestAnimationFrame(loop)}
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(start,90)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!raf&&!reduced.matches)raf=requestAnimationFrame(loop)});
+reduced.addEventListener?.('change',start);start();
+
+// Hand-pixelled five-point star sprite, outlined in warm gold.
+function sprite(target){const c=target.getContext('2d');c.clearRect(0,0,31,31);let pts=[],mask=[];
+ for(let i=0;i<10;i++){const angle=-Math.PI/2+i*Math.PI/5,r=i%2?5.1:11.3;pts.push([15+Math.cos(angle)*r,15+Math.sin(angle)*r])}
+ function inside(x,y){let yes=false;for(let i=0,j=9;i<10;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes}
+ for(let y=0;y<31;y++)for(let x=0;x<31;x++)mask[y*31+x]=inside(x+.5,y+.5);
+ function has(x,y){return x>=0&&x<31&&y>=0&&y<31&&mask[y*31+x]}
+ for(let y=0;y<31;y++)for(let x=0;x<31;x++){
+   let col='';
+   if(has(x,y))col=(x+y<24)?'#fff1a9':(x+y<31)?'#ffdc7d':(x+y<38)?'#f6b950':'#da873b';
+   else if(has(x-1,y)||has(x+1,y)||has(x,y-1)||has(x,y+1))col='#97623e';
+   if(col){c.fillStyle=col;c.fillRect(x,y,1,1)}
+ }
+ c.fillStyle='#ffffff';c.fillRect(14,7,1,3);c.fillRect(10,12,4,1);c.fillRect(13,11,2,1);
+ function spark(x,y,color){c.fillStyle=color;c.fillRect(x-1,y,3,1);c.fillRect(x,y-1,1,3)}
+ spark(4,5,'#ffdfa0');spark(26,8,'#f9d590');spark(27,24,'#ffd68a');c.fillStyle='#9b7551';c.fillRect(6,24,1,1);c.fillRect(23,2,1,1)
+}
+sprite(document.querySelector('#star-art'));sprite(document.querySelector('#letter-star'));
+
+// Letter reveal: a brief burst of square stardust before the dialog.
+const dialog=document.querySelector('#letterDialog'),particles=document.querySelector('#particles'),pc=particles.getContext('2d');
+function burst(){
+ if(reduced.matches)return;
+ particles.width=PW;particles.height=PH;
+ const pos=star.getBoundingClientRect(),sx=(pos.left+pos.width/2)*PW/W,sy=(pos.top+pos.height/2)*PH/H,random=rng(777);
+ const bits=Array.from({length:42},()=>({a:random()*TAU,v:12+random()*39,sz:random()>.72?2:1,color:random()>.5?'#ffde86':'#d4e9ff'}));
+ const start=performance.now();function frame(t){const age=(t-start)/1000;pc.clearRect(0,0,PW,PH);if(age>.95)return;pc.globalAlpha=1-age/.95;for(const p of bits){pc.fillStyle=p.color;pc.fillRect(Math.round(sx+Math.cos(p.a)*p.v*age),Math.round(sy+Math.sin(p.a)*p.v*age),p.sz,p.sz)}requestAnimationFrame(frame)}requestAnimationFrame(frame)
+}
+star.addEventListener('click',()=>{if(!dialog.open){burst();dialog.showModal()}});
+document.querySelector('#closeLetter').addEventListener('click',()=>dialog.close());
+document.querySelector('#back').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});dialog.addEventListener('close',()=>star.focus({preventScroll:true}));
+
+// The local MP3 plays immediately if the browser allows it. Keep it next to this HTML.
+// Browser restrictions may require the first tap/click/keyboard interaction.
+const music=document.querySelector('#music');
+music.volume=.65;
+function tryPlay(){if(music.paused)music.play().catch(()=>{});}
+for(const event of ['pointerdown','touchend','keydown','click'])document.addEventListener(event,tryPlay,{capture:true,passive:true});
+window.addEventListener('load',tryPlay,{once:true});
+music.addEventListener('canplay',tryPlay,{once:true});
+tryPlay();
+})();
+</script>
+</body>
+</html>
